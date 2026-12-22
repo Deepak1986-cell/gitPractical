@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d12">
+  <title>Create account — Stilltime</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #f3f7fa;
+      --muted: #91a0ad;
+      --cyan: #66e6ed;
+      --panel: rgba(13, 20, 27, 0.8);
+      --line: rgba(190, 225, 238, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 75% 90%, rgba(35, 122, 145, 0.18), transparent 42%),
+        radial-gradient(ellipse at 10% 12%, rgba(69, 92, 113, 0.14), transparent 34%),
+        #090d12;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 56px 56px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: -1;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: rgba(35, 196, 209, 0.1);
+      filter: blur(100px);
+      pointer-events: none;
+    }
+
+    .ambient-one {
+      top: 28%;
+      left: -180px;
+    }
+
+    .ambient-two {
+      right: -190px;
+      bottom: 1%;
+      background: rgba(81, 110, 231, 0.12);
+    }
+
+    .site-header {
+      display: flex;
+      width: min(1120px, calc(100% - 64px));
+      min-height: 88px;
+      margin: 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #e8f0f3;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.11em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgba(102, 230, 237, 0.42);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(102, 230, 237, 0.08);
+      box-shadow: 0 0 22px rgba(102, 230, 237, 0.12);
+    }
+
+    .brand-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .back-link {
+      color: #a7b3bd;
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 160ms ease;
+    }
+
+    .back-link:hover {
+      color: var(--cyan);
+    }
+
+    .back-link:focus-visible,
+    .brand:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 5px;
+      border-radius: 3px;
+    }
+
+    main {
+      display: grid;
+      width: min(1000px, calc(100% - 64px));
+      min-height: calc(100vh - 89px);
+      margin: 0 auto;
+      padding: 38px 0;
+      place-items: center;
+    }
+
+    .register-card {
+      display: grid;
+      width: 100%;
+      min-height: 630px;
+      overflow: hidden;
+      grid-template-columns: 1.02fr 0.98fr;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .welcome-panel {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-width: 0;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 52px 48px 40px;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      background:
+        radial-gradient(ellipse at 20% 100%, rgba(32, 152, 174, 0.25), transparent 54%),
+        linear-gradient(145deg, rgba(27, 43, 53, 0.55), rgba(11, 17, 23, 0.2));
+    }
+
+    .welcome-panel::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: radial-gradient(rgba(150, 214, 225, 0.2) 1px, transparent 1.5px);
+      background-size: 10px 10px;
+      content: "";
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent 78%);
+      opacity: 0.34;
+    }
+
+    .welcome-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 390px;
+      margin: auto 0;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 20px;
+      height: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 520;
+      letter-spacing: -0.05em;
+      line-height: 1.08;
+    }
+
+    .welcome-description {
+      max-width: 330px;
+      margin: 18px 0 0;
+      color: #9aa8b2;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .welcome-note {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #9aa8b2;
+      font-size: 12px;
+    }
+
+    .note-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(102, 230, 237, 0.2);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(102, 230, 237, 0.07);
+    }
+
+    .note-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-panel {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      padding: 44px clamp(28px, 5vw, 62px);
+    }
+
+    .form-heading {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 550;
+      letter-spacing: -0.035em;
+    }
+
+    .form-description {
+      margin: 9px 0 26px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .register-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-label {
+      color: #dce5e9;
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1px solid rgba(190, 225, 238, 0.14);
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      background: rgba(4, 10, 14, 0.48);
+      font: inherit;
+      font-size: 13px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .text-input::placeholder {
+      color: #667580;
+    }
+
+    .text-input:hover {
+      border-color: rgba(190, 225, 238, 0.25);
+    }
+
+    .text-input:focus {
+      border-color: rgba(102, 230, 237, 0.72);
+      background: rgba(4, 10, 14, 0.7);
+      box-shadow: 0 0 0 3px rgba(102, 230, 237, 0.1);
+    }
+
+    .password-hint {
+      margin: -1px 0 0;
+      color: #7d8b96;
+      font-size: 11px;
+    }
+
+    .submit-button {
+      display: inline-flex;
+      min-height: 49px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 5px;
+      border: 1px solid rgba(145, 244, 249, 0.4);
+      border-radius: 10px;
+      color: #071114;
+      background: linear-gradient(110deg, #73e5e9, #6ccbd8);
+      box-shadow: 0 8px 26px rgba(46, 194, 205, 0.16);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 11px 30px rgba(46, 194, 205, 0.24);
+    }
+
+    .submit-button:focus-visible {
+      outline: 2px solid #d6fcff;
+      outline-offset: 3px;
+    }
+
+    .submit-button svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .form-footnote {
+      margin: 22px 0 0;
+      color: #73828d;
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 40px);
+        min-height: 72px;
+      }
+
+      main {
+        width: min(520px, calc(100% - 40px));
+        min-height: calc(100vh - 73px);
+        padding: 28px 0;
+      }
+
+      .register-card {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome-panel {
+        min-height: 220px;
+        padding: 32px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .welcome-copy {
+        margin: 0;
+      }
+
+      .eyebrow {
+        margin-bottom: 12px;
+      }
+
+      h1 {
+        max-width: 380px;
+        font-size: clamp(30px, 7vw, 40px);
+      }
+
+      .welcome-description {
+        margin-top: 12px;
+      }
+
+      .welcome-note {
+        margin-top: 20px;
+      }
+
+      .form-panel {
+        padding: 36px 32px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .site-header,
+      main {
+        width: calc(100% - 28px);
+      }
+
+      .welcome-panel {
+        min-height: 210px;
+        padding: 26px 23px;
+      }
+
+      .form-panel {
+        padding: 32px 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Stilltime home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <span>Stilltime</span>
+    </a>
+    <a class="back-link" href="index.html">Back to clock</a>
+  </header>
+
+  <main>
+    <section class="register-card" aria-label="Create a Stilltime account">
+      <div class="welcome-panel">
+        <div class="welcome-copy">
+          <p class="eyebrow">A fresh start</p>
+          <h1>Make room for your moment.</h1>
+          <p class="welcome-description">Create an account and find a little more space in your day.</p>
+        </div>
+        <div class="welcome-note">
+          <span class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2m-14.7-6.2 1.4 1.4m9.6 9.6 1.4 1.4m0-12.4-1.4 1.4m-9.6 9.6-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"></circle>
+            </svg>
+          </span>
+          <span>A quieter way to keep time.</span>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <h2 class="form-heading">Create your account</h2>
+        <p class="form-description">A few details, then you’re ready to begin.</p>
+
+        <form class="register-form" action="/register" method="post">
+          <div class="field">
+            <label class="field-label" for="name">Full name</label>
+            <input class="text-input" id="name" name="name" type="text" placeholder="Your name" autocomplete="name" required>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email">Email address</label>
+            <input class="text-input" id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <input class="text-input" id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required>
+            <p class="password-hint">Use at least 8 characters.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="confirm-password">Confirm password</label>
+            <input class="text-input" id="confirm-password" name="password_confirmation" type="password" placeholder="Enter your password again" autocomplete="new-password" minlength="8" required>
+          </div>
+
+          <button class="submit-button" type="submit">
+            <span>Create account</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </form>
+
+        <p class="form-footnote">This registration screen is a UI preview. Creating accounts requires a connected service.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
