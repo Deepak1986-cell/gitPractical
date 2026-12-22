@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d12">
+  <title>Stilltime — Your local time</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #f3f7fa;
+      --muted: #91a0ad;
+      --cyan: #66e6ed;
+      --panel: rgba(13, 20, 27, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 108%, rgba(35, 122, 145, 0.2), transparent 43%),
+        radial-gradient(ellipse at 7% 8%, rgba(69, 92, 113, 0.13), transparent 34%),
+        #090d12;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 56px 56px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: -1;
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      background: rgba(35, 196, 209, 0.12);
+      filter: blur(100px);
+      pointer-events: none;
+    }
+
+    .ambient-one {
+      top: 28%;
+      left: -180px;
+    }
+
+    .ambient-two {
+      right: -200px;
+      bottom: 1%;
+      background: rgba(81, 110, 231, 0.13);
+    }
+
+    .page {
+      display: flex;
+      width: min(1120px, calc(100% - 64px));
+      min-height: 100vh;
+      margin: 0 auto;
+      flex-direction: column;
+    }
+
+    .topbar,
+    .brand,
+    .live-label,
+    .format-switch,
+    .timezone {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar {
+      min-height: 88px;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+    }
+
+    .brand {
+      gap: 12px;
+      color: #e8f0f3;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid rgba(102, 230, 237, 0.42);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(102, 230, 237, 0.08);
+      box-shadow: 0 0 22px rgba(102, 230, 237, 0.12);
+    }
+
+    .brand-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .live-label {
+      gap: 9px;
+      color: #a7b3bd;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #75e9be;
+      box-shadow: 0 0 12px rgba(117, 233, 190, 0.75);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      padding: 66px 0 54px;
+    }
+
+    .intro {
+      margin-bottom: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 4vw, 42px);
+      font-weight: 540;
+      letter-spacing: -0.045em;
+      line-height: 1.15;
+    }
+
+    .intro-copy {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .clock-card {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: 390px;
+      overflow: hidden;
+      grid-template-columns: 0.9fr 1.1fr;
+      align-items: center;
+      padding: 38px 7.5%;
+      border: 1px solid rgba(190, 225, 238, 0.12);
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 76% 108%, rgba(29, 151, 174, 0.26), transparent 48%),
+        radial-gradient(ellipse at 16% -18%, rgba(80, 107, 125, 0.13), transparent 44%),
+        var(--panel);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .clock-card::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: radial-gradient(rgba(150, 214, 225, 0.18) 1px, transparent 1.5px);
+      background-position: center;
+      background-size: 10px 10px;
+      content: "";
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent 80%);
+      opacity: 0.36;
+    }
+
+    .date-block {
+      position: relative;
+      z-index: 1;
+    }
+
+    .date-kicker {
+      margin: 0 0 15px;
+      color: #8d9ca8;
+      font-size: 12px;
+      font-weight: 550;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .weekday {
+      margin: 0;
+      color: #c4cdd3;
+      font-size: clamp(18px, 2.2vw, 23px);
+      font-weight: 420;
+    }
+
+    .date {
+      margin: 5px 0 0;
+      color: #f4f8fa;
+      font-size: clamp(27px, 3.4vw, 38px);
+      font-weight: 520;
+      letter-spacing: -0.045em;
+    }
+
+    .year {
+      margin: 12px 0 0;
+      color: #84939f;
+      font-size: 14px;
+    }
+
+    .clock-side {
+      display: grid;
+      justify-items: center;
+    }
+
+    .dial {
+      position: relative;
+      display: grid;
+      width: min(310px, 31vw);
+      aspect-ratio: 1;
+      place-items: center;
+      filter: drop-shadow(0 0 20px rgba(39, 215, 227, 0.12));
+    }
+
+    .dial::before {
+      position: absolute;
+      inset: 17%;
+      border-radius: 50%;
+      background: rgba(3, 10, 14, 0.45);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.35), inset 0 0 35px rgba(70, 141, 156, 0.06);
+      content: "";
+    }
+
+    .dial-rings {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track,
+    .ring-progress {
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .ring-track {
+      stroke: rgba(187, 211, 221, 0.12);
+    }
+
+    .ring-progress {
+      stroke: var(--cyan);
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 5px rgba(102, 230, 237, 0.88));
+      stroke-dasharray: 861.1;
+      stroke-dashoffset: 861.1;
+      animation: ring-sweep 60s linear infinite;
+    }
+
+    .ring-inner-track,
+    .ring-inner-progress {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .ring-inner-track {
+      stroke: rgba(187, 211, 221, 0.1);
+    }
+
+    .ring-inner-progress {
+      stroke: rgba(162, 183, 197, 0.38);
+      stroke-linecap: round;
+      stroke-dasharray: 760.3;
+      stroke-dashoffset: 180;
+    }
+
+    .dial-marker {
+      fill: #f3ffff;
+      filter: drop-shadow(0 0 5px rgba(102, 230, 237, 0.95));
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+      animation: marker-orbit 60s linear infinite;
+    }
+
+    .time-display {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .time {
+      font-size: clamp(37px, 5vw, 58px);
+      font-weight: 570;
+      letter-spacing: -0.065em;
+    }
+
+    .time-12 {
+      display: none;
+    }
+
+    .format-switch {
+      position: relative;
+      gap: 3px;
+      margin-top: 21px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 10px;
+      background: rgba(2, 8, 12, 0.4);
+    }
+
+    .format-button {
+      min-width: 54px;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 7px;
+      color: #84939e;
+      background: transparent;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: color 160ms ease, background 160ms ease;
+    }
+
+    .format-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .format-input:checked + .format-button {
+      color: #e9f8f9;
+      background: rgba(102, 230, 237, 0.13);
+    }
+
+    .format-input:focus-visible + .format-button {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .clock-side:has(#format-12:checked) .time-24 {
+      display: none;
+    }
+
+    .clock-side:has(#format-12:checked) .time-12 {
+      display: block;
+    }
+
+    @keyframes ring-sweep {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes marker-orbit {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .timezone {
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      color: #a0adb7;
+      font-size: 12px;
+    }
+
+    .timezone svg {
+      width: 14px;
+      height: 14px;
+      color: #89cbd0;
+    }
+
+    .footer {
+      display: flex;
+      min-height: 70px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
+      color: #74828e;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-note svg {
+      width: 14px;
+      height: 14px;
+      color: #789da5;
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: min(100% - 36px, 520px);
+      }
+
+      .topbar {
+        min-height: 72px;
+      }
+
+      main {
+        padding: 52px 0 40px;
+      }
+
+      .clock-card {
+        min-height: auto;
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 34px 22px 30px;
+      }
+
+      .date-block {
+        text-align: center;
+      }
+
+      .date-kicker {
+        margin-bottom: 9px;
+      }
+
+      .dial {
+        width: min(280px, 68vw);
+      }
+
+      .clock-side {
+        grid-row: 1;
+      }
+
+      .date-block {
+        grid-row: 2;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .page {
+        width: calc(100% - 28px);
+      }
+
+      .live-label {
+        font-size: 10px;
+      }
+
+      .footer {
+        gap: 12px;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span>Stilltime</span>
+      </div>
+      <div class="live-label"><span class="live-dot" aria-hidden="true"></span>CLOCK PREVIEW</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A moment, right now</p>
+        <h1 id="page-title">Time, in its own space.</h1>
+        <p class="intro-copy">A little room to pause and find your rhythm.</p>
+      </section>
+
+      <section class="clock-card" aria-label="Clock design preview">
+        <div class="date-block">
+          <p class="date-kicker">Take a moment</p>
+          <p class="weekday">Slow down</p>
+          <p class="date">Stay awhile.</p>
+          <p class="year">There’s nowhere else you need to be.</p>
+        </div>
+
+        <div class="clock-side">
+          <div class="dial" aria-hidden="true">
+            <svg class="dial-rings" viewBox="0 0 300 300">
+              <circle class="ring-track" cx="150" cy="150" r="137"></circle>
+              <circle class="ring-progress" cx="150" cy="150" r="137"></circle>
+              <circle class="ring-inner-track" cx="150" cy="150" r="121"></circle>
+              <circle class="ring-inner-progress" cx="150" cy="150" r="121"></circle>
+              <circle class="dial-marker" cx="150" cy="13" r="3.5"></circle>
+            </svg>
+            <div class="time-display">
+              <span class="time time-24">15:39</span>
+              <span class="time time-12">03:39 PM</span>
+            </div>
+          </div>
+          <div class="format-switch" role="radiogroup" aria-label="Clock format">
+            <input class="format-input" type="radio" name="clock-format" id="format-12" aria-label="12-hour format">
+            <label class="format-button" for="format-12">12-hour</label>
+            <input class="format-input" type="radio" name="clock-format" id="format-24" aria-label="24-hour format" checked>
+            <label class="format-button" for="format-24">24-hour</label>
+          </div>
+        </div>
+      </section>
+
+      <div class="timezone">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.2 5.1 3.2 8.5s-1.1 6.2-3.2 8.5C9.9 18.2 8.8 15.4 8.8 12s1.1-6.2 3.2-8.5Z" stroke="currentColor" stroke-width="1.2"></path>
+        </svg>
+        <span>A little pause, built into your day</span>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2m-14.7-6.2 1.4 1.4m9.6 9.6 1.4 1.4m0-12.4-1.4 1.4m-9.6 9.6-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"></circle>
+        </svg>
+        Made for the present
+      </span>
+      <span>YOUR DAY, AT YOUR PACE</span>
+    </footer>
+  </div>
+
+</body>
+</html>
